@@ -40,11 +40,21 @@ RUN rm -rf \
     && ls | grep -v "global_options.rst" | xargs rm -rf
 
 #
+# compress the botocore models like the botocore package does,
+# to keep the layer small (botocore loads .json.gz models)
+#
+
+RUN find /opt/awscli -path '*/botocore/data/*' \
+    \( -name 'service-2.json' -o -name 'endpoint-rule-set-1.json' \) \
+    -exec gzip -9 {} +
+
+#
 # Test that the CLI works
 #
 
 RUN yum install -y groff
 RUN /opt/awscli/aws help
+RUN /opt/awscli/aws eks help > /dev/null
 
 #
 # create the bundle
